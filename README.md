@@ -91,13 +91,15 @@ The repositories hosted under this account form a cohesive, multi-layered infras
 
 ## 🔒 Restricted Core & Institutional Access / 審査制コア領域へのアクセス申請
 
+> **Terminology / 用語:** 公開層は **Public**、非公開の校正・審査制コアは **Foundry Core** と呼ぶ。データの保証等級は **Assurance Level A / B / C** で表し、**Tier** は経済的アクセス／ライセンス階層の専用語とする（公開層・保証等級・経済階層は直交する別軸）。
+
 ### 🇯🇵 日本語
-悪用防止およびシステム保全の観点から、各プロトコルの第2階層（`SMI-Framework-Core` および各プロトコルの `Foundry Core` キャリブレーションパラメータ）は非公開リポジトリに隔離されています。  
+悪用防止およびシステム保全の観点から、各プロトコルの非公開層（Foundry Core）（`SMI-Framework-Core` および各プロトコルの `Foundry Core` キャリブレーションパラメータ）は非公開リポジトリに隔離されています。  
 検証・共同研究・機関導入を希望される方は、以下の公式ゲートウェイまたは暗号化連絡窓口より申請してください。  
 *(※ 独立体制での運用の都合上、審査および招待の発行までに一定のお時間・日数をいただく場合があります)*
 
 ### 🇬🇧 English
-To prevent adversarial exploitation and preserve analytical rigor, Tier 2 specifications (`SMI-Framework-Core` and proprietary `Foundry Core` calibration engines) are quarantined within private repositories. Access is granted exclusively to vetted institutional analysts, academic researchers, and qualified systems contributors.  
+To prevent adversarial exploitation and preserve analytical rigor, Foundry Core (non-public layer) specifications (`SMI-Framework-Core` and proprietary `Foundry Core` calibration engines) are quarantined within private repositories. Access is granted exclusively to vetted institutional analysts, academic researchers, and qualified systems contributors.  
 Please submit your credentials via the official vetting portal or initiate encrypted correspondence below.  
 *(※ Please note that invitation delivery may take some time due to independent administrative queueing)*
 
