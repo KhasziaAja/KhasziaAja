@@ -89,6 +89,61 @@ The repositories hosted under this account form a cohesive, multi-layered infras
 
 ---
 
+## 🧷 Public / Foundry Core Boundary & Calibration Binding Policy / 公開・非公開境界と束縛エンベロープ
+
+> **Maturity: [Defined] as policy / [Not implemented] as running infrastructure.** This section fixes the canonical boundary rule for every repository in this stack. It does not claim that a parameter registry, commitment scheme, or verifier implementing it is deployed.（本節は全リポジトリ共通の境界規則の定義であり、レジストリや検証器が稼働している主張ではない。）
+
+### 🇬🇧 English
+
+Calibration values that would let an adversary reverse-engineer a passing forgery — cutoff thresholds, weights, canary injection rates, drift curves — stay non-public in Foundry Core by design. Secrecy of the *values* does not license secrecy of *which* values were used. Every certificate, receipt, attestation, or ZKP-backed judgment issued under these specifications MUST carry a **calibration binding envelope**:
+
+```text
+calibration_binding:
+  parameter_set_id        # opaque version ID of the parameter set (contains no values)
+  parameter_commitment    # commitment to the parameter set (see salt rule below)
+  circuit_id              # circuit identifier + version, where a circuit exists
+  circuit_hash            # hash of the circuit definition (constraint system)
+  verification_key_hash   # hash of the verification key
+  proof_system            # proof system name + version
+  schema_version          # certificate / receipt schema version
+  issuer_key_id           # issuing key identifier (attribution)
+  valid_from / valid_until
+  supersedes              # parameter_set_id replaced by this set (optional)
+  revocation_ref          # reference for querying revocation status (registry version + position)
+```
+
+Rules:
+
+1. **Bind into the proof, not beside it.** Where a judgment is backed by a ZKP, at least `parameter_commitment`, `circuit_hash`, and `verification_key_hash` MUST be public inputs. An envelope merely attached next to a proof can be swapped without invalidating the proof. If thresholds are private inputs (witness), the circuit MUST constrain the witness to be an opening of `parameter_commitment`; otherwise the prover can prove against arbitrary thresholds. Each repository must state which design it uses.
+2. **Salt rule.** A plain hash of a low-entropy value (e.g. a threshold near 0.80) is dictionary-attackable and defeats the secrecy purpose. Commitments MUST be salted (salt non-public, disclosed only under vetted audit) or built as a Merkle root over individually salted leaves.
+3. **Append-only registry.** `parameter_set_id → commitment / circuit_hash / verification_key_hash / validity window / approval signature` entries are published in an append-only registry, so a third party can check that a certificate's binding matches a real registry entry and that the set was valid at issuance time. Tamper-evidence of the registry itself (e.g. hash chaining) is a stated future task, not a current claim.
+4. **Canonical serialization.** The byte range, encoding, and domain-separation string used for commitments are fixed in the public specification; without this, a later disclosure audit cannot be checked.
+5. **What this does and does not prove.** The envelope makes *identity, consistency, validity window, and attribution* publicly verifiable: which parameter set decided, whether the same set decided comparable cases, whether it was in force, and who approved it. It does **not** make the *adequacy* of the hidden values (thresholds, FAR/FRR) publicly verifiable; that remains a matter for vetted audit and empirical validation.
+
+**Secret vs. normative values.** Adversary-facing calibration values may stay secret under the envelope. Values that determine a counterparty's rights or money — challenge periods, revocation quorums, TTLs, royalty shares, haircut tables, cap limits — are normative: the default is publication, and any exception must state explicitly that the counterparty cannot verify the affected quantity. Published constants must each be labeled as reference value or normative value, and as calibrated or uncalibrated. Invariants (e.g. cap ≤ executable collateral, weakest-link, mass conservation) are published and included in the proof target even when the values inside them are secret.
+
+**Verifiability grading.** Claims in these repositories carry, in addition to the maturity tags ([Defined] / [Hypothesis] / [Not implemented]), one of:
+
+- **[Publicly reproducible]** — a third party can reproduce or verify it from public information alone.
+- **[Bound but non-public]** — identity, consistency, and validity are verifiable via the envelope; adequacy of the values depends on non-public material.
+- **[Unverified]** — empirical, audit, or legal verification not yet done.
+
+### 🇯🇵 日本語
+
+敵対者が「ぎりぎり合格する偽造」を逆算できる校正値（cutoff閾値、重み、canary注入率、ドリフト曲線）は、設計としてFoundry Core側に非公開で置く。ただし「値の秘匿」は「どの値で判定したかの秘匿」を正当化しない。本仕様群の下で発行される証明書・レシート・attestation・ZKP裏付け判定は、すべて上記の **束縛エンベロープ（calibration_binding）** を必須で伴う。
+
+1. **証明の脇ではなく中へ束縛する。** ZKPで裏付ける判定では、少なくとも `parameter_commitment` / `circuit_hash` / `verification_key_hash` を public input に入れる。脇に添えただけのエンベロープは証明を無効化せずに差し替え可能である。閾値が private input（witness）の設計では、回路内で「witnessがコミットメントの開示であること」を制約しなければ、証明者は任意の閾値で証明できてしまう。どちらの設計かは各リポジトリが明記する。
+2. **ソルト規則。** 0.80前後の閾値のような低エントロピー値の素のハッシュは辞書攻撃で逆算され、秘匿目的と衝突する。コミットメントはソルト付き（ソルトは非公開、開示は審査制監査時のみ）か、葉ごとにソルトしたMerkle rootとする。
+3. **追記のみレジストリ。** `parameter_set_id → commitment / circuit_hash / verification_key_hash / 有効期間 / 承認署名` を追記のみ（append-only）で公開し、第三者が「証明書の束縛が実在エントリと一致するか」「発行時点で有効な集合か」を検証できるようにする。レジストリ自体の改竄検出（ハッシュチェーン等）は将来課題として明記し、現行の主張には含めない。
+4. **正準シリアライゼーション。** コミットメント計算の対象範囲・符号化・ドメイン分離文字列を公開仕様で固定する。曖昧なままだと開示監査時に照合できない。
+5. **証明できること／できないこと。** エンベロープで公開検証可能になるのは同一性・一貫性・有効期間・帰属であり、秘匿値の妥当性（閾値、FAR/FRR）ではない。後者は審査制監査と実証の領域として分ける。
+
+**秘匿値と規範値の線引き。** 敵対者対策の校正値はエンベロープ付きで秘匿可。相手方の権利・金銭に効く値（異議申立期間、取消クォーラム、TTL、ロイヤリティ配分率、ヘアカット表、Cap上限）は規範値であり原則公開とし、例外は「相手方は当該量を検証できない」ことを明記する場合に限る。公開済み定数は各々「参照値か規範値か」「較正済みか未較正か」を明記する。不変条件（Cap ≤ 実行可能担保額、最弱リンク、質量保存等）は、内部の値が秘匿でも公開し証明対象に含める。
+
+**検証可能性格付け。** 各主張には成熟度タグ（[Defined] / [Hypothesis] / [Not implemented]）に加え、[Publicly reproducible]（公開情報のみで再現・検証可）、[Bound but non-public]（同一性・一貫性・有効期間は検証可、値の妥当性は非公開依存）、[Unverified]（実証・監査・法務確認未了）のいずれかを付ける。
+
+---
+
 ## 🔒 Restricted Core & Institutional Access / 審査制コア領域へのアクセス申請
 
 > **Terminology / 用語:** 公開層は **Public**、非公開の校正・審査制コアは **Foundry Core** と呼ぶ。データの保証等級は **Assurance Level A / B / C** で表し、**Tier** は経済的アクセス／ライセンス階層の専用語とする（公開層・保証等級・経済階層は直交する別軸）。
