@@ -3,6 +3,14 @@
 > **"Architecting deterministic social protocols. Falsifiable, physics-based, and decoupled from ideological narratives."**  
 > *(イデオロギーや感情論を排し、熱力学的コストと生物学的制約に基づく決定論的社会インフラ・プロトコルを設計しています。)*
 
+> **Core hypothesis [Hypothesis]:** The core hypothesis of this body of work is that the sustainability of an institution is secured not by reliance on goodwill or normative consciousness, but by a structure driven solely by physical costs and incentives. The mechanism itself is placed outside desire; the desire of its users is the driving force.
+>
+> **Falsified if:** situations in which participants act on convictions that override cost calculation are shown to be not the exception but the norm.
+>
+> **核の仮説 [仮説]：** 本資料群の核の仮説は、制度の持続可能性は善意や規範意識への依存を排し、物理的コストとインセンティブのみで駆動する構造によって確保される、というものである。仕組みそのものは欲望の外に置かれ、利用者の欲望が駆動力になる。
+>
+> **崩れる条件：** 参加者がコスト計算を超えた信念によって行動する局面が例外ではなく常態であることが示されれば、核の仮説は成立しない。
+
 ---
 
 ## 💡 About Me & Architecture Philosophy / 概要と設計思想
